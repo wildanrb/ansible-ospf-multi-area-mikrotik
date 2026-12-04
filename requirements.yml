@@ -1,0 +1,5 @@
+
+---
+collections:
+  - name: community.routeros
+    version: 2.20.0
