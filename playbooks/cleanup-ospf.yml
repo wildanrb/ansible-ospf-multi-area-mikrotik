@@ -1,0 +1,21 @@
+---
+- name: Clean OSPF
+  hosts: routers
+  gather_facts: no
+
+  tasks:
+
+    - name: Remove OSPF Interface Templates
+      community.routeros.command:
+        commands:
+          - /routing ospf interface-template remove [find]
+
+    - name: Remove OSPF Areas
+      community.routeros.command:
+        commands:
+          - /routing ospf area remove [find]
+
+    - name: Remove OSPF Instances
+      community.routeros.command:
+        commands:
+          - /routing ospf instance remove [find]

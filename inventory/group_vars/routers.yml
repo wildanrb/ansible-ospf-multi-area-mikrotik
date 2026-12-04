@@ -1,0 +1,24 @@
+router_data:
+
+  office:
+    router_id: 1.1.1.1
+
+  gudang:
+    router_id: 2.2.2.2
+    lan_network: 192.168.10.0/24
+    area_id: 0.0.0.1
+
+  mess:
+    router_id: 3.3.3.3
+    lan_network: 192.168.20.0/24
+    area_id: 0.0.0.2
+
+  maintank:
+    router_id: 4.4.4.4
+    lan_network: 192.168.30.0/24
+    area_id: 0.0.0.3
+
+  mainshop:
+    router_id: 5.5.5.5
+    lan_network: 192.168.40.0/24
+    area_id: 0.0.0.4

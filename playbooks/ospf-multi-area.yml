@@ -1,0 +1,248 @@
+---
+
+- name: Deploy OSPF Multi Area
+  hosts: routers
+  gather_facts: no
+
+  tasks:
+
+      #################################################
+
+      # CHECK OSPF INSTANCE
+
+      #################################################
+
+      - name: Check OSPF Instance
+        community.routeros.command:
+          commands:
+            - /routing ospf instance print
+        register: ospf_instance
+        changed_when: false
+
+      - name: Create OSPF Instance
+        when: "'ospf1' not in ospf_instance.stdout[0]"
+        community.routeros.command:
+          commands:
+            - /routing ospf instance add name=ospf1 router-id={{ router_data[inventory_hostname].router_id }}
+
+      #################################################
+
+      # CHECK OSPF AREA
+
+      #################################################
+
+      - name: Check OSPF Area
+        community.routeros.command:
+          commands:
+            - /routing ospf area print
+        register: ospf_area
+        changed_when: false
+
+      - name: Create Backbone Area
+        when: "'backbone' not in ospf_area.stdout[0]"
+        community.routeros.command:
+          commands:
+            - /routing ospf area add name=backbone area-id=0.0.0.0 instance=ospf1
+
+      - name: Create Gudang Area
+        when:
+
+        - inventory_hostname == "gudang"
+        - "'area1' not in ospf_area.stdout[0]"
+        community.routeros.command:
+          commands:
+
+            - /routing ospf area add name=area1 area-id=0.0.0.1 instance=ospf1
+
+      - name: Create Mess Area
+        when:
+
+        - inventory_hostname == "mess"
+        - "'area2' not in ospf_area.stdout[0]"
+        community.routeros.command:
+          commands:
+
+            - /routing ospf area add name=area2 area-id=0.0.0.2 instance=ospf1
+
+      - name: Create Maintank Area
+        when:
+
+        - inventory_hostname == "maintank"
+        - "'area3' not in ospf_area.stdout[0]"
+        community.routeros.command:
+          commands:
+
+            - /routing ospf area add name=area3 area-id=0.0.0.3 instance=ospf1
+
+      - name: Create Mainshop Area
+        when:
+
+        - inventory_hostname == "mainshop"
+        - "'area4' not in ospf_area.stdout[0]"
+        community.routeros.command:
+          commands:
+
+            - /routing ospf area add name=area4 area-id=0.0.0.4 instance=ospf1
+
+      #################################################
+
+      # CHECK INTERFACE TEMPLATE
+
+      #################################################
+
+      - name: Check Interface Template
+        community.routeros.command:
+          commands:
+            - /routing ospf interface-template print
+        register: ospf_template
+        changed_when: false
+
+      #################################################
+
+      # OFFICE
+
+      #################################################
+
+      - name: Add Office Ether1
+        when:
+
+        - inventory_hostname == "office"
+        - "'interfaces=ether1' not in ospf_template.stdout[0]"
+        community.routeros.command:
+          commands:
+
+            - /routing ospf interface-template add interfaces=ether1 area=backbone
+
+      - name: Add Office Ether2
+        when:
+
+        - inventory_hostname == "office"
+        - "'interfaces=ether2' not in ospf_template.stdout[0]"
+        community.routeros.command:
+          commands:
+
+            - /routing ospf interface-template add interfaces=ether2 area=backbone
+
+      - name: Add Office Ether3
+        when:
+
+        - inventory_hostname == "office"
+        - "'interfaces=ether3' not in ospf_template.stdout[0]"
+        community.routeros.command:
+          commands:
+
+            - /routing ospf interface-template add interfaces=ether3 area=backbone
+
+      - name: Add Office Ether4
+        when:
+
+        - inventory_hostname == "office"
+        - "'interfaces=ether4' not in ospf_template.stdout[0]"
+        community.routeros.command:
+          commands:
+
+            - /routing ospf interface-template add interfaces=ether4 area=backbone
+
+      #################################################
+
+      # GUDANG
+
+      #################################################
+
+      - name: Add Gudang Backbone Interface
+        when:
+
+        - inventory_hostname == "gudang"
+        - "'interfaces=ether1' not in ospf_template.stdout[0]"
+        community.routeros.command:
+          commands:
+
+            - /routing ospf interface-template add interfaces=ether1 area=backbone
+
+      - name: Add Gudang Area1 Network
+        when:
+
+        - inventory_hostname == "gudang"
+        - "'192.168.10.0/24' not in ospf_template.stdout[0]"
+        community.routeros.command:
+          commands:
+
+            - /routing ospf interface-template add networks=192.168.10.0/24 area=area1
+
+      #################################################
+
+      # MESS
+
+      #################################################
+
+      - name: Add Mess Backbone Interface
+        when:
+
+        - inventory_hostname == "mess"
+        - "'interfaces=ether1' not in ospf_template.stdout[0]"
+        community.routeros.command:
+          commands:
+
+            - /routing ospf interface-template add interfaces=ether1 area=backbone
+
+      - name: Add Mess Area2 Network
+        when:
+
+        - inventory_hostname == "mess"
+        - "'192.168.20.0/24' not in ospf_template.stdout[0]"
+        community.routeros.command:
+          commands:
+
+            - /routing ospf interface-template add networks=192.168.20.0/24 area=area2
+
+      #################################################
+
+      # MAINTANK
+
+      #################################################
+
+      - name: Add Maintank Backbone Interface
+        when:
+
+        - inventory_hostname == "maintank"
+        - "'interfaces=ether1' not in ospf_template.stdout[0]"
+        community.routeros.command:
+          commands:
+
+            - /routing ospf interface-template add interfaces=ether1 area=backbone
+
+      - name: Add Maintank Area3 Network
+        when:
+
+        - inventory_hostname == "maintank"
+        - "'192.168.30.0/24' not in ospf_template.stdout[0]"
+        community.routeros.command:
+          commands:
+
+            - /routing ospf interface-template add networks=192.168.30.0/24 area=area3
+
+      #################################################
+
+      # MAINSHOP
+
+      #################################################
+
+      - name: Add Mainshop Backbone Interface
+        when:
+
+        - inventory_hostname == "mainshop"
+        - "'interfaces=ether1' not in ospf_template.stdout[0]"
+        community.routeros.command:
+          commands:
+
+            - /routing ospf interface-template add interfaces=ether1 area=backbone
+
+      - name: Add Mainshop Area4 Network
+        when:
+
+        - inventory_hostname == "mainshop"
+        - "'192.168.40.0/24' not in ospf_template.stdout[0]"
+        community.routeros.command:
+          commands:
+
+            - /routing ospf interface-template add networks=192.168.40.0/24 area=area4
